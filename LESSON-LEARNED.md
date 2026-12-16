@@ -33,6 +33,26 @@ Il est lu au début de chaque session de travail, humaine ou IA (chargé via `CL
 
 ## Entrées
 
+### LL-035 — Correctifs de sécurité bloqués par leur propre contrôle (2026-12-16) — Ouverte
+
+- **Contexte** : CI, PR Dependabot #65 (pillow) et #70 (certifi), puis #67 (digests Chainguard).
+- **Symptôme** : `vulnerabilities-iac` en échec sur toutes les PR ; 30 vulnérabilités HIGH ou
+  CRITICAL restent ouvertes sur `main` depuis octobre alors que les deux correctifs existent.
+- **Causes racines** :
+  1. Pourquoi en échec ? Le contrôle analyse tout `uv.lock` : chaque PR corrige une bibliothèque
+     et échoue sur l'autre.
+  2. Pourquoi séparées ? Dependabot ouvre une PR par alerte de sécurité.
+  3. Pourquoi les images restent-elles vulnérables ensuite ? Leur base (OpenSSL, pip) date d'avant
+     les correctifs, et `chainguard/python:latest` est passée à Python 3.15 : le digest proposé
+     par #67 ne contient plus `/usr/bin/python3.14`.
+  4. Pourquoi ne pas passer en 3.15 ? `h5py` 3.16.0 n'a pas de wheel pour Python 3.15.
+- **Correctif** : pillow 13.0.0 et certifi 2026.11.20 montés ensemble. Les images restent à
+  traiter : choix d'une base Python 3.14 encore corrigée, à décider par le mainteneur.
+- **Mesure préventive** : à décider : regrouper les mises à jour de sécurité Dependabot
+  (`groups` avec `applies-to: security-updates`) et ne plus suivre une étiquette `latest` dont la
+  version mineure de Python peut changer.
+- **Références** : branche `fix/cve-pillow-certifi`, PR #65, #67, #70.
+
 ### LL-034 — Erreur passagère à la première page après une inactivité (2026-10-09) — Ouverte
 
 - **Contexte** : production v0.1.2, essai du mainteneur juste après le déploiement ; page
